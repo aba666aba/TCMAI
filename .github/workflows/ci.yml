@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ruff
-        run: pip install "ruff>=0.6"
+        run: pip install "ruff==0.15.14"
       - name: Lint
         run: ruff check src tcm_recommender tests
 
@@ -36,7 +36,9 @@ jobs:
       - name: Install CPU torch first (avoids pulling the CUDA wheel)
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install "pytest>=8.0"
       - name: Run tests
         # 权重（~1GB）不在仓库里，需要权重的冒烟用例会自动 skip，
         # 核心规则用例（脱敏/校验/配伍表/症状分析）必须全绿。
