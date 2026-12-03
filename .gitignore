@@ -43,6 +43,8 @@ build_launcher/
 .workbuddy/
 
 # ---- 用户运行数据（含症状等健康信息，严禁入库）----
+# 知识图谱缓存：可由知识库重建；从 pickle 改为 JSON 后同样不入库
+data/kg_cache.json
 data/history.json
 data/history.json.corrupt.json
 data/logs/

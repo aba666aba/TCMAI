@@ -447,7 +447,7 @@ class TCMDesktopService:
     def _get_kg_enhanced(self):
         """懒加载 KG 增强推荐器（包裹已加载的 DL 推荐器 + 知识图谱）。
 
-        依赖 networkx 反序列化 kg_cache.pkl；任一环节失败均返回 None，
+        依赖 JSON 缓存 kg_cache.json（不再用 pickle）；任一环节失败均返回 None，
         由调用方优雅降级（与 NLU 降级哲学一致）。
         """
         if hasattr(self, "_kg_enhanced"):
@@ -462,22 +462,34 @@ class TCMDesktopService:
                 logger.warning("DL 推荐器不可用，跳过 KG 增强")
                 return None
 
-            import pickle
-
             from core.paths import get_data_dir
+            from kg.cache import CACHE_FILENAME, LEGACY_PICKLE_FILENAME, load_graph
 
             root = str(_get_project_root())
             candidates = [
-                os.path.join(str(get_data_dir()), "kg_cache.pkl"),
-                os.path.join(root, "data", "kg_cache.pkl"),
+                os.path.join(str(get_data_dir()), CACHE_FILENAME),
+                os.path.join(root, "data", CACHE_FILENAME),
             ]
             kg_cache = next((p for p in candidates if os.path.exists(p)), None)
             if not kg_cache:
-                logger.warning("未找到 kg_cache.pkl，跳过 KG 增强")
+                # 旧版是 pickle 缓存；出于反序列化安全考虑不再加载，只提示用户重建。
+                legacy = [
+                    os.path.join(str(get_data_dir()), LEGACY_PICKLE_FILENAME),
+                    os.path.join(root, "data", LEGACY_PICKLE_FILENAME),
+                ]
+                if any(os.path.exists(p) for p in legacy):
+                    logger.warning(
+                        "只找到旧版 kg_cache.pkl（pickle 已不再加载），"
+                        "请在知识管理页重建图谱以生成 kg_cache.json"
+                    )
+                else:
+                    logger.warning("未找到 kg_cache.json，跳过 KG 增强")
                 return None
 
-            with open(kg_cache, "rb") as f:
-                graph = pickle.load(f)
+            graph = load_graph(kg_cache)
+            if graph is None:
+                logger.warning("kg_cache.json 不可用，跳过 KG 增强")
+                return None
             kg = KnowledgeGraphQuery(graph)
             self._kg_enhanced = KGEnhancedRecommender(rec, kg)
             logger.info("KG 增强推荐器初始化成功")

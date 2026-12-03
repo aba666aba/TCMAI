@@ -1,5 +1,7 @@
 # TCMAI — 中医药智能方剂生成系统
 
+[![CI](https://github.com/aba666aba/TCMAI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aba666aba/TCMAI/actions/workflows/ci.yml)
+
 基于 **NLU + 知识图谱 + 深度学习** 三引擎协同的中医药方剂推荐桌面应用。
 
 用户输入自然语言症状描述 → 系统输出推荐证型、药材（含用法用量）、方剂，附带推理路径和知识图谱可视化。
@@ -182,7 +184,7 @@ TCMAI/
 │
 ├── scripts/                      # 运维 / 实验脚本（不参与运行时链路）
 │   ├── download_weights.py       #   下载权重与底座模型（含 SHA256 校验、直链回退）
-│   ├── ablation_fusion.py        #   消融实验：模型与 KG 融合权重扫描（读 kg_cache.pkl）
+│   ├── ablation_fusion.py        #   消融实验：模型与 KG 融合权重扫描（读 kg_cache.json）
 │   ├── ablation_nlu.py           #   消融实验：NLU 精度测试（CPU float32）
 │   ├── ablation_nlu_quant.py     #   消融实验：NLU 量化精度对比（float16 vs 4-bit）
 │   └── build_installer.bat       #   PyInstaller + Inno Setup 打包

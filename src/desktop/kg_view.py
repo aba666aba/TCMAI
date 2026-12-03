@@ -79,7 +79,6 @@ def get_kg(*, force_rebuild: bool = False):
             return KG_INSTANCE
 
         import os
-        import pickle
         import sys
         from pathlib import Path
 
@@ -97,12 +96,14 @@ def get_kg(*, force_rebuild: bool = False):
         if not os.environ.get("TCMAI_ROOT"):
             os.environ["TCMAI_ROOT"] = str(project_root)
 
-        cache_path = os.path.join(project_root, "data", "kg_cache.pkl")
+        from kg.cache import cache_path as _kg_cache_path
+        from kg.cache import load_graph, save_graph
 
-        if not force_rebuild and os.path.exists(cache_path):
-            try:
-                with open(cache_path, "rb") as f:
-                    g = pickle.load(f)
+        cache_file = _kg_cache_path(project_root / "data")
+
+        if not force_rebuild:
+            g = load_graph(cache_file)
+            if g is not None:
                 from kg.query import KnowledgeGraphQuery
 
                 q = KnowledgeGraphQuery(g)
@@ -113,8 +114,6 @@ def get_kg(*, force_rebuild: bool = False):
                 )
                 KG_INSTANCE = (g, q)
                 return KG_INSTANCE
-            except Exception as exc:
-                logger.warning("缓存加载失败(将重新构建): %s", exc)
 
         from kg.builder import TCMKnowledgeGraph
         from kg.query import KnowledgeGraphQuery
@@ -124,17 +123,13 @@ def get_kg(*, force_rebuild: bool = False):
         kg.build()
         g = kg.graph
         q = KnowledgeGraphQuery(g)
-        try:
-            with open(cache_path, "wb") as f:
-                pickle.dump(g, f, protocol=4)
+        if save_graph(cache_file, g):
             logger.info(
                 "知识图谱已缓存到磁盘: %s (%d 节点, %d 边)",
-                cache_path,
+                cache_file,
                 g.number_of_nodes(),
                 g.number_of_edges(),
             )
-        except Exception as exc:
-            logger.warning("缓存写入失败: %s", exc)
         KG_INSTANCE = (g, q)
         return KG_INSTANCE
 

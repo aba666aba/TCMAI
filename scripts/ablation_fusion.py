@@ -21,7 +21,6 @@
 
 import hashlib
 import json
-import pickle
 import sys
 import time
 from pathlib import Path
@@ -60,17 +59,23 @@ def main():
     t0 = time.time()
     model_path = str(PROJECT / "tcm_recommender" / "best_model.pth")
     db_path = str(PROJECT / "data" / "tcm_knowledge.db")
-    kg_cache = str(PROJECT / "data" / "kg_cache.pkl")
+    from kg.cache import cache_path as _kg_cache_path
+    from kg.cache import load_graph
+
+    kg_cache = str(_kg_cache_path(PROJECT / "data"))
     print("加载模型和KG...")
     rec = TCMRecommender(model_path, db_path, device="cpu")
-    with open(kg_cache, "rb") as f:
-        graph = pickle.load(f)
+    graph = load_graph(kg_cache)
+    if graph is None:
+        raise SystemExit(
+            f"未找到可用的知识图谱缓存 {kg_cache}；请先启动应用重建图谱（JSON 缓存）。"
+        )
     kg = KnowledgeGraphQuery(graph)
     print(f"加载完成 ({(time.time()-t0):.1f}s)\n")
 
     # ── 溯源信息：指标必须可追溯到具体的模型/图谱工件 ──
     # 实测教训：本脚本在不同时间运行得到过 22.4% 与 23.8% 两个值，
-    # 差异来自 kg_cache.pkl（2026-05-23）与知识库（2026-06-01）的更新，
+    # 差异来自 kg_cache（2026-05-23）与知识库（2026-06-01）的更新，
     # 而非算法随机性（同一工件下重跑结果逐位一致）。
     def _sha256(path: str) -> str:
         h = hashlib.sha256()
