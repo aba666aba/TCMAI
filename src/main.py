@@ -18,7 +18,6 @@ import logging
 import logging.handlers
 import os
 import sys
-from pathlib import Path
 
 TCMAI_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TCMAI_ROOT)  # 顶层包（tcm_recommender 等）需要项目根在搜索路径
@@ -33,7 +32,8 @@ _console_handler = logging.StreamHandler(sys.stdout)
 _console_handler.setFormatter(_log_format)
 
 # file (rotating: 5MB x 3 backups)
-from core.paths import get_log_dir
+# noqa 说明：必须在上面 sys.path 注入之后才能 import core.*，故此处不在文件顶部。
+from core.paths import get_log_dir  # noqa: E402
 
 _log_dir = get_log_dir()
 _file_handler = logging.handlers.RotatingFileHandler(

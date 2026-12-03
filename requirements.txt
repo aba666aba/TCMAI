@@ -14,13 +14,13 @@ customtkinter>=5.2,<6
 networkx>=3.2
 
 # ── 深度学习推理（TCMNet）与 NLU 大模型 ──
-torch>=2.0
-transformers>=4.40
+torch>=2.0,<3
+transformers>=4.40,<5
 # accelerate 为硬依赖：transformers 在导入 AutoModelForCausalLM 阶段即要求其存在，
 # 缺失会导致 `from transformers import AutoModelForCausalLM` 直接 ModuleNotFoundError，
 # 进而使 NLU 引擎完全不可用（不是等到加载模型才失败）。
 accelerate>=0.26
-numpy>=1.24
+numpy>=1.24,<3
 tqdm>=4.66
 
 # ── 模型权重下载（scripts/download_weights.py）──
@@ -32,3 +32,10 @@ modelscope>=1.9
 
 # ── 开发（可选）──
 # pytest>=8.0
+
+# ---- 版本上限（为什么写 <N）----
+# transformers 5.x 改变了懒加载模块对 __path__ 的处理：Streamlit 的源码监视器
+# 会逐个探测 sys.modules 里的模块，触发 transformers 去 import 全部
+# image_processing_* 子模块，每个都因缺 torchvision 抛 ModuleNotFoundError，
+# 启动时刷出上百条 traceback（功能不受影响，但日志被淹没、首屏变慢）。
+# 本项目只用文本栈，锁在 4.x 即可。

@@ -44,11 +44,20 @@ def test_query_returns_expected_contract(service):
     assert isinstance(result["answer"], str) and len(result["answer"]) > 50
 
 
+# 回答段落名以 src/desktop/service.py 的拼接实现为准：
+#   【症状识别】/【推断证型】/【推荐方剂】/【相关药材】
+# 历史上这一段叫过「症状分析」「推荐药材」，改名时测试没跟着改，导致套件长期是红的。
+# 这里改为匹配段落名（不写死括号样式），并给药材段落保留两个合法别名。
+CORE_SECTION_NAMES = ("症状识别", "推荐方剂")
+HERB_SECTION_NAMES = ("相关药材", "推荐药材")
+
+
 def test_query_answer_contains_core_sections(service):
     result = service.query("失眠 乏力 头晕", ["失眠", "乏力", "头晕"])
     answer = result["answer"]
-    for section in ("症状分析", "推荐方剂", "推荐药材"):
+    for section in CORE_SECTION_NAMES:
         assert section in answer, f"回答缺少「{section}」段落"
+    assert any(name in answer for name in HERB_SECTION_NAMES), "回答缺少药材段落"
 
 
 def test_query_rejects_invalid_input(service):

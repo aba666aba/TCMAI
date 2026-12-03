@@ -18,7 +18,6 @@
 
 """症状分析 — 组合分析、证型判断、禁忌校验"""
 
-import json
 import logging
 from dataclasses import dataclass
 

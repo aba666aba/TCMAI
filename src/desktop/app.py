@@ -20,10 +20,8 @@
 
 import json
 import logging
-import os
 import queue
 import threading
-import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Any
